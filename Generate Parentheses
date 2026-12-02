@@ -1,0 +1,35 @@
+public class Solution
+{
+    public IList<string> GenerateParenthesis(int n)
+    {
+        var result = new List<string>();
+        Build(result, new StringBuilder(), 0, 0, n);
+        return result;
+    }
+
+    private void Build(List<string> result, StringBuilder current, int open, int close, int n)
+    {
+        // A complete string has n opening and n closing brackets
+        if (current.Length == 2 * n)
+        {
+            result.Add(current.ToString());
+            return;
+        }
+
+        // Can open a new bracket while fewer than n have been used
+        if (open < n)
+        {
+            current.Append('(');
+            Build(result, current, open + 1, close, n);
+            current.Length--; // backtrack
+        }
+
+        // Can close only if there is an unmatched opening bracket
+        if (close < open)
+        {
+            current.Append(')');
+            Build(result, current, open, close + 1, n);
+            current.Length--; // backtrack
+        }
+    }
+}
