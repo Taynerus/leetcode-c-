@@ -1,0 +1,46 @@
+https://leetcode.com/problems/minimum-window-substring/submissions/2208922959/
+
+public class Solution
+{
+    public string MinWindow(string s, string t)
+    {
+        if (s.Length < t.Length)
+            return "";
+
+        // Letters only, so 128 ASCII slots are enough.
+        var need = new int[128];
+        foreach (char c in t)
+            need[c]++;
+
+        int missing = t.Length;
+        int bestStart = 0;
+        int bestLen = int.MaxValue;
+        int left = 0;
+
+        for (int right = 0; right < s.Length; right++)
+        {
+            // Take s[right] into the window.
+            if (need[s[right]] > 0)
+                missing--;
+            need[s[right]]--;
+
+            // Window is valid: shrink from the left as far as possible.
+            while (missing == 0)
+            {
+                int len = right - left + 1;
+                if (len < bestLen)
+                {
+                    bestLen = len;
+                    bestStart = left;
+                }
+
+                need[s[left]]++;
+                if (need[s[left]] > 0)
+                    missing++;
+                left++;
+            }
+        }
+
+        return bestLen == int.MaxValue ? "" : s.Substring(bestStart, bestLen);
+    }
+}
